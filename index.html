@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AllFileTool — one-page, fast, free tools to view and convert PDF, Word, Excel, Images, ZIP, and media. 100% client-side." />
+  <meta name="keywords" content="pdf merge, pdf split, pdf to image, pdf to text, docx to text, word to pdf, excel to table, csv to excel, jpg to png, png to jpg, webp converter, zip viewer, mp4 to mp3" />
+  <title>AllFileTool — One‑Page File Converters & Viewers</title>
+  <link rel="icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <!-- AdSense (replace when live) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-xxxxxxxxxxxxxxxx" crossorigin="anonymous"></script>
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.21/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- ffmpeg.wasm -->
+  <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/ffmpeg.min.js"></script>
+
+  <style>
+    :root { --brand:#007bff; --bg:#f7f8fb; --card:#fff; --text:#1f2937; --muted:#6b7280; }
+    *{box-sizing:border-box}
+    body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Ubuntu; margin:0; background:var(--bg); color:var(--text);}
+    header{padding:24px 16px; text-align:center; background:var(--brand); color:#fff;}
+    header img{height:56px; display:block; margin:0 auto 8px;}
+    header h1{margin:6px 0 2px; font-size:28px; font-weight:700;}
+    header p{margin:0; opacity:.9}
+    main{max-width:1200px; margin:24px auto; padding:0 12px;}
+    .grid{display:grid; grid-template-columns:1fr; gap:16px;}
+    @media(min-width:980px){ .grid{grid-template-columns:1fr 1fr;} }
+    .card{background:var(--card); border:1px solid #e5e7eb; border-radius:14px; padding:18px; box-shadow:0 4px 18px rgba(0,0,0,.04);}
+    .card h2{margin:0 0 10px; font-size:18px; color:var(--brand);}
+    .tools{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+    .btn{border:0; background:var(--brand); color:#fff; padding:10px 12px; border-radius:10px; cursor:pointer; font-weight:600}
+    .btn.secondary{background:#111827}
+    .btn.outline{background:#fff; color:var(--brand); border:2px solid var(--brand)}
+    .panel{margin-top:14px; padding:14px; border:1px dashed #e5e7eb; border-radius:12px; background:#fafafa}
+    input[type=file], select, input[type=text], input[type=number]{padding:10px; border-radius:10px; border:1px solid #e5e7eb; width:100%}
+    label{font-weight:600; font-size:14px}
+    .row{display:grid; grid-template-columns:1fr; gap:10px; margin-top:8px}
+    @media(min-width:720px){ .row{grid-template-columns:1fr 1fr} }
+    .preview{margin-top:12px}
+    .preview canvas, .preview img{max-width:100%; border:1px solid #e5e7eb; border-radius:8px; display:block; margin:8px 0;}
+    pre{white-space:pre-wrap; background:#111827; color:#e5e7eb; padding:12px; border-radius:10px; max-height:350px; overflow:auto}
+    footer{text-align:center; padding:24px; color:var(--muted); font-size:14px}
+    .ads{margin:16px auto; text-align:center}
+    .hint{color:var(--muted); font-size:12px}
+    .progress{margin-top:8px; height:10px; background:#e5e7eb; border-radius:999px; overflow:hidden}
+    .progress>span{display:block; height:100%; width:0; background:var(--brand); transition:width .2s}
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.png" alt="AllFileTool Logo">
+    <h1>AllFileTool</h1>
+    <p>Convert, read & view files — fast, free, one page.</p>
+  </header>
+
+  <main>
+    <div class="grid">
+      <!-- Documents -->
+      <div class="card">
+        <h2>📄 Document Tools</h2>
+        <div class="tools">
+          <button class="btn" onclick="showPanel('pdfToImage')">PDF → Images (PNG)</button>
+          <button class="btn" onclick="showPanel('pdfToText')">PDF → Text</button>
+          <button class="btn" onclick="showPanel('pdfViewer')">PDF Viewer</button>
+          <button class="btn" onclick="showPanel('pdfToWordDoc')">PDF → Word (.doc)</button>
+          <button class="btn" onclick="showPanel('docxToText')">DOCX → Text</button>
+          <button class="btn" onclick="showPanel('wordToPdf')">Word → PDF</button>
+          <button class="btn outline" onclick="showPanel('pdfMerge')">Merge PDFs</button>
+          <button class="btn outline" onclick="showPanel('pdfSplit')">Split PDF</button>
+        </div>
+        <div id="docPanel" class="panel"></div>
+        <div class="ads">
+          <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-xxxxxxxxxxxxxxxx" data-ad-slot="1234567890" data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>
+        </div>
+      </div>
+
+      <!-- Images -->
+      <div class="card">
+        <h2>🖼️ Image Tools</h2>
+        <div class="tools">
+          <button class="btn" onclick="showPanel('imgConvert')">JPG/PNG/WebP Converter</button>
+          <button class="btn" onclick="showPanel('imgResize')">Resize / Compress</button>
+        </div>
+        <div id="imgPanel" class="panel"></div>
+      </div>
+
+      <!-- Spreadsheets -->
+      <div class="card">
+        <h2>📊 Spreadsheet Tools</h2>
+        <div class="tools">
+          <button class="btn" onclick="showPanel('excelToTable')">Excel → HTML Table</button>
+          <button class="btn" onclick="showPanel('excelToPdf')">Excel → PDF</button>
+          <button class="btn" onclick="showPanel('csvToExcel')">CSV → Excel</button>
+        </div>
+        <div id="sheetPanel" class="panel"></div>
+      </div>
+
+      <!-- Archives & Media -->
+      <div class="card">
+        <h2>🎵 Media & 🗂️ ZIP Tools</h2>
+        <div class="tools">
+          <button class="btn" onclick="showPanel('mp4ToMp3')">MP4 → MP3</button>
+          <button class="btn" onclick="showPanel('zipViewer')">ZIP Viewer / Extract</button>
+        </div>
+        <div id="mediaPanel" class="panel"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>© 2025 AllFileTool — Simple. Fast. Free.</footer>
+
+<script>
+const $ = (s)=>document.querySelector(s);
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+// Panel router
+function showPanel(which){
+  ['#docPanel','#imgPanel','#sheetPanel','#mediaPanel'].forEach(id=> $(id).innerHTML='');
+
+  if(['pdfToImage','pdfToText','pdfViewer','pdfToWordDoc','docxToText','wordToPdf','pdfMerge','pdfSplit'].includes(which)){
+    const el = $('#docPanel');
+    if(which==='pdfToImage'){
+      el.innerHTML = `
+        <label>Upload PDF</label>
+        <input type="file" id="pdfImageFile" accept="application/pdf"/>
+        <div class="row">
+          <button class="btn" onclick="pdfToImage()">Convert Each Page to PNG</button>
+          <button class="btn outline" onclick="pdfToImageZip()">Convert & Download ZIP</button>
+        </div>
+        <div id="pdfImagePreview" class="preview"></div>`;
+    }
+    if(which==='pdfToText'){
+      el.innerHTML = `
+        <label>Upload PDF</label>
+        <input type="file" id="pdfTextFile" accept="application/pdf"/>
+        <button class="btn" onclick="pdfToText()">Extract Text</button>
+        <pre id="pdfTextOut"></pre>`;
+    }
+    if(which==='pdfViewer'){
+      el.innerHTML = `
+        <label>Upload PDF</label>
+        <input type="file" id="pdfViewerFile" accept="application/pdf"/>
+        <button class="btn" onclick="pdfViewer()">View</button>
+        <div id="pdfViewerOut" class="preview"></div>`;
+    }
+    if(which==='pdfToWordDoc'){
+      el.innerHTML = `
+        <label>Upload PDF</label>
+        <input type="file" id="pdfDocFile" accept="application/pdf"/>
+        <button class="btn" onclick="pdfToWordDoc()">Convert to .doc (basic)</button>
+        <p class="hint">Creates a Word-compatible DOC (HTML) with extracted text.</p>`;
+    }
+    if(which==='docxToText'){
+      el.innerHTML = `
+        <label>Upload DOCX</label>
+        <input type="file" id="docxTextFile" accept=".docx"/>
+        <button class="btn" onclick="docxToText()">Extract</button>
+        <div id="docxTextOut"></div>`;
+    }
+    if(which==='wordToPdf'){
+      el.innerHTML = `
+        <label>Upload DOCX</label>
+        <input type="file" id="docxPdfFile" accept=".docx"/>
+        <button class="btn" onclick="wordToPdf()">Convert to PDF</button>
+        <div class="hint">Renders DOCX → HTML → PDF (layout may vary).</div>`;
+    }
+    if(which==='pdfMerge'){
+      el.innerHTML = `
+        <label>Select multiple PDFs (use Ctrl/Shift)</label>
+        <input type="file" id="pdfMergeFiles" accept="application/pdf" multiple />
+        <button class="btn" onclick="pdfMerge()">Merge to Single PDF</button>`;
+    }
+    if(which==='pdfSplit'){
+      el.innerHTML = `
+        <label>Upload PDF</label>
+        <input type="file" id="pdfSplitFile" accept="application/pdf" />
+        <div class="row">
+          <input type="text" id="splitPages" placeholder="Pages e.g. 1,3,5-7" />
+          <button class="btn" onclick="pdfSplit()">Split & Download</button>
+        </div>
+        <div class="hint">Use comma-separated pages or ranges.</div>`;
+    }
+  }
+
+  if(['imgConvert','imgResize'].includes(which)){
+    const el = $('#imgPanel');
+    if(which==='imgConvert'){
+      el.innerHTML = `
+        <label>Upload Image</label>
+        <input type="file" id="imgConvFile" accept="image/*"/>
+        <div class="row">
+          <select id="imgTarget">
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg">JPG</option>
+            <option value="image/webp">WEBP</option>
+          </select>
+          <button class="btn" onclick="imgConvert()">Convert & Download</button>
+        </div>
+        <div id="imgConvPreview" class="preview"></div>`;
+    }
+    if(which==='imgResize'){
+      el.innerHTML = `
+        <label>Upload Image</label>
+        <input type="file" id="imgResizeFile" accept="image/*"/>
+        <div class="row">
+          <input type="number" id="imgWidth" placeholder="New width (px)" />
+          <input type="range" id="imgQuality" min="0.1" max="1" step="0.05" value="0.9" />
+        </div>
+        <button class="btn" onclick="imgResizeCompress()">Resize/Compress & Download</button>
+        <div id="imgResizePreview" class="preview"></div>`;
+    }
+  }
+
+  if(['excelToTable','excelToPdf','csvToExcel'].includes(which)){
+    const el = $('#sheetPanel');
+    if(which==='excelToTable'){
+      el.innerHTML = `
+        <label>Upload Excel</label>
+        <input type="file" id="excelFile" accept=".xls,.xlsx"/>
+        <button class="btn" onclick="excelToTable()">Convert</button>
+        <div id="excelOut" class="preview"></div>`;
+    }
+    if(which==='excelToPdf'){
+      el.innerHTML = `
+        <label>Upload Excel</label>
+        <input type="file" id="excelPdfFile" accept=".xls,.xlsx"/>
+        <button class="btn" onclick="excelToPdf()">Convert to PDF</button>
+        <div id="excelPdfOut" class="preview"></div>`;
+    }
+    if(which==='csvToExcel'){
+      el.innerHTML = `
+        <label>Upload CSV</label>
+        <input type="file" id="csvFile" accept=".csv,text/csv"/>
+        <button class="btn" onclick="csvToExcel()">Convert to .xlsx</button>`;
+    }
+  }
+
+  if(['mp4ToMp3','zipViewer'].includes(which)){
+    const el = $('#mediaPanel');
+    if(which==='mp4ToMp3'){
+      el.innerHTML = `
+        <label>Upload MP4</label>
+        <input type="file" id="mp4File" accept="video/mp4"/>
+        <div class="progress"><span id="ffProg"></span></div>
+        <button class="btn" onclick="mp4ToMp3()">Convert to MP3</button>
+        <div class="hint">Conversion runs in your browser with ffmpeg.wasm (can take time).</div>`;
+    }
+    if(which==='zipViewer'){
+      el.innerHTML = `
+        <label>Upload ZIP</label>
+        <input type="file" id="zipFile" accept=".zip"/>
+        <button class="btn" onclick="zipView()">List & Extract</button>
+        <div id="zipOut" class="preview"></div>`;
+    }
+  }
+}
+
+// ==== Implementations ====
+
+// PDF helpers
+async function loadPdfFromFileInput(inputId){
+  const f = document.getElementById(inputId).files[0];
+  if(!f) throw new Error("Please choose a PDF");
+  const buf = await f.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument(new Uint8Array(buf)).promise;
+  return { pdf, file: f };
+}
+
+async function pdfToText(){
+  try{
+    const { pdf } = await loadPdfFromFileInput('pdfTextFile');
+    let result='';
+    for(let i=1;i<=pdf.numPages;i++){
+      const page = await pdf.getPage(i);
+      const tc = await page.getTextContent();
+      result += `--- Page ${i} ---\n` + tc.items.map(x=>x.str).join(' ') + "\n\n";
+    }
+    document.getElementById('pdfTextOut').textContent = result;
+  }catch(e){ alert(e.message); }
+}
+
+async function pdfViewer(){
+  try{
+    const { pdf } = await loadPdfFromFileInput('pdfViewerFile');
+    const holder = document.getElementById('pdfViewerOut'); holder.innerHTML='';
+    for(let i=1;i<=pdf.numPages;i++){
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({scale:1.5});
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = viewport.width; canvas.height = viewport.height;
+      await page.render({canvasContext:ctx, viewport}).promise;
+      holder.appendChild(canvas);
+    }
+  }catch(e){ alert(e.message); }
+}
+
+async function pdfToImage(){
+  try{
+    const { pdf, file } = await loadPdfFromFileInput('pdfImageFile');
+    const name = file.name.replace(/\.pdf$/i,'');
+    const out = document.getElementById('pdfImagePreview'); out.innerHTML='';
+    for(let i=1;i<=pdf.numPages;i++){
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({scale:2});
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = viewport.width; canvas.height = viewport.height;
+      await page.render({canvasContext:ctx, viewport}).promise;
+      out.appendChild(canvas);
+      canvas.toBlob(b=> downloadBlob(b, `${name}-page-${i}.png`), 'image/png');
+    }
+  }catch(e){ alert(e.message); }
+}
+
+async function pdfToImageZip(){
+  try{
+    const { pdf, file } = await loadPdfFromFileInput('pdfImageFile');
+    const name = file.name.replace(/\.pdf$/i,'');
+    const zip = new JSZip();
+    for(let i=1;i<=pdf.numPages;i++){
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({scale:2});
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = viewport.width; canvas.height = viewport.height;
+      await page.render({canvasContext:ctx, viewport}).promise;
+      const dataUrl = canvas.toDataURL('image/png');
+      const b64 = dataUrl.split(',')[1];
+      zip.file(`${name}-page-${i}.png`, b64, {base64:true});
+    }
+    const blob = await zip.generateAsync({type:'blob'});
+    downloadBlob(blob, `${name}-images.zip`);
+  }catch(e){ alert(e.message); }
+}
+
+async function pdfToWordDoc(){
+  try{
+    const { pdf, file } = await loadPdfFromFileInput('pdfDocFile');
+    const name = file.name.replace(/\.pdf$/i,'');
+    let html = '<html><head><meta charset="UTF-8"></head><body>';
+    for(let i=1;i<=pdf.numPages;i++){
+      const page = await pdf.getPage(i);
+      const tc = await page.getTextContent();
+      html += `<h3>Page ${i}</h3><p>${tc.items.map(x=>x.str).join(' ')}</p>`;
+    }
+    html += '</body></html>';
+    const blob = new Blob([html], {type:'application/msword'});
+    downloadBlob(blob, `${name}.doc`);
+  }catch(e){ alert(e.message); }
+}
+
+function docxToText(){
+  const f = document.getElementById('docxTextFile').files[0];
+  if(!f) return alert("Choose a DOCX");
+  f.arrayBuffer().then(ab=> mammoth.convertToHtml({arrayBuffer:ab})).then(res=>{
+    document.getElementById('docxTextOut').innerHTML = res.value;
+  }).catch(e=> alert(e.message));
+}
+
+async function wordToPdf(){
+  const f = document.getElementById('docxPdfFile').files[0];
+  if(!f) return alert("Choose a DOCX");
+  try{
+    const ab = await f.arrayBuffer();
+    const res = await mammoth.convertToHtml({arrayBuffer:ab});
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({unit:'pt', format:'a4'});
+    await doc.html(`<div style="font-family: Arial, sans-serif; font-size: 12pt;">${res.value}</div>`, {
+      callback: (doc)=> doc.save(f.name.replace(/\.docx$/i,'') + ".pdf"),
+      autoPaging:"text",
+      margin:[20,20,20,20],
+      x:20,y:20,width:555
+    });
+  }catch(e){ alert(e.message); }
+}
+
+// PDF Merge with pdf-lib
+async function pdfMerge(){
+  const input = document.getElementById('pdfMergeFiles');
+  if(!input.files.length) return alert("Choose at least two PDFs");
+  const PDFLib = window.PDFLib;
+  const merged = await PDFLib.PDFDocument.create();
+  for(const f of input.files){
+    const bytes = await f.arrayBuffer();
+    const doc = await PDFLib.PDFDocument.load(bytes);
+    const pages = await merged.copyPages(doc, doc.getPageIndices());
+    pages.forEach(p => merged.addPage(p));
+  }
+  const outBytes = await merged.save();
+  downloadBlob(new Blob([outBytes], {type:'application/pdf'}), "merged.pdf");
+}
+
+// PDF Split
+function parsePages(str){
+  const parts = (str||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const out = new Set();
+  for(const p of parts){
+    if(p.includes('-')){
+      const [a,b] = p.split('-').map(n=>parseInt(n,10));
+      for(let i=a;i<=b;i++) out.add(i);
+    } else {
+      out.add(parseInt(p,10));
+    }
+  }
+  return Array.from(out).filter(n=>!isNaN(n));
+}
+async function pdfSplit(){
+  const fileInput = document.getElementById('pdfSplitFile');
+  if(!fileInput.files[0]) return alert("Choose a PDF");
+  const pagesWanted = parsePages(document.getElementById('splitPages').value);
+  if(!pagesWanted.length) return alert("Enter pages, e.g. 1,3,5-7");
+
+  const PDFLib = window.PDFLib;
+  const srcBytes = await fileInput.files[0].arrayBuffer();
+  const srcDoc = await PDFLib.PDFDocument.load(srcBytes);
+  const newDoc = await PDFLib.PDFDocument.create();
+  const indices = pagesWanted.map(n=>n-1).filter(i=> i>=0 && i < srcDoc.getPageCount());
+  const copied = await newDoc.copyPages(srcDoc, indices);
+  copied.forEach(p=> newDoc.addPage(p));
+  const outBytes = await newDoc.save();
+  downloadBlob(new Blob([outBytes], {type:'application/pdf'}), "split.pdf");
+}
+
+// Images
+function loadImageFromInput(id){
+  return new Promise((resolve,reject)=>{
+    const f = document.getElementById(id).files[0];
+    if(!f) return reject(new Error("Please choose an image"));
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const img = new Image();
+      img.onload = ()=> resolve({img, name: f.name.replace(/\.[^.]+$/,'')});
+      img.onerror = ()=> reject(new Error("Invalid image"));
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+async function imgConvert(){
+  try{
+    const {img, name} = await loadImageFromInput('imgConvFile');
+    const type = document.getElementById('imgTarget').value;
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width; canvas.height = img.height;
+    canvas.getContext('2d').drawImage(img,0,0);
+    canvas.toBlob(b=> downloadBlob(b, `${name}.${type==='image/png'?'png':type==='image/webp'?'webp':'jpg'}`), type, type==='image/jpeg'?0.92:undefined);
+    document.getElementById('imgConvPreview').innerHTML='';
+    document.getElementById('imgConvPreview').appendChild(img);
+  }catch(e){ alert(e.message); }
+}
+
+async function imgResizeCompress(){
+  try{
+    const {img, name} = await loadImageFromInput('imgResizeFile');
+    const width = parseInt(document.getElementById('imgWidth').value || img.width, 10);
+    const quality = parseFloat(document.getElementById('imgQuality').value || '0.9');
+    const scale = width / img.width;
+    const height = Math.round(img.height * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    canvas.getContext('2d').drawImage(img,0,0,width,height);
+    canvas.toBlob(b=> downloadBlob(b, `${name}-resized.jpg`), 'image/jpeg', quality);
+    document.getElementById('imgResizePreview').innerHTML='';
+    const preview = new Image(); preview.src = canvas.toDataURL('image/jpeg', quality);
+    document.getElementById('imgResizePreview').appendChild(preview);
+  }catch(e){ alert(e.message); }
+}
+
+// Spreadsheets
+function excelToTable(){
+  const f = document.getElementById('excelFile').files[0];
+  if(!f) return alert("Choose an Excel file");
+  const reader = new FileReader();
+  reader.onload = e=>{
+    const data = new Uint8Array(e.target.result);
+    const wb = XLSX.read(data, {type:'array'});
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const html = XLSX.utils.sheet_to_html(sheet);
+    document.getElementById('excelOut').innerHTML = html;
+  };
+  reader.readAsArrayBuffer(f);
+}
+
+function excelToPdf(){
+  const f = document.getElementById('excelPdfFile').files[0];
+  if(!f) return alert("Choose an Excel file");
+  const reader = new FileReader();
+  reader.onload = e=>{
+    const data = new Uint8Array(e.target.result);
+    const wb = XLSX.read(data, {type:'array'});
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const html = XLSX.utils.sheet_to_html(sheet);
+    const container = document.createElement('div');
+    container.innerHTML = html;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({unit:'pt', format:'a4'});
+    doc.html(container, { callback:(doc)=> doc.save(f.name.replace(/\.(xls|xlsx)$/i,'') + ".pdf"), margin:[20,20,20,20], x:20, y:20, width:555 });
+  };
+  reader.readAsArrayBuffer(f);
+}
+
+function csvToExcel(){
+  const f = document.getElementById('csvFile').files[0];
+  if(!f) return alert("Choose a CSV file");
+  const reader = new FileReader();
+  reader.onload = e=>{
+    const text = e.target.result;
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(text.split(/\r?\n/).map(r=>r.split(',')));
+    XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+    XLSX.writeFile(wb, (f.name.replace(/\.csv$/i,'')||'converted') + ".xlsx");
+  };
+  reader.readAsText(f);
+}
+
+// ZIP
+function zipView(){
+  const f = document.getElementById('zipFile').files[0];
+  if(!f) return alert("Choose a ZIP");
+  const out = document.getElementById('zipOut'); out.innerHTML='';
+  f.arrayBuffer().then(buf=> JSZip.loadAsync(buf)).then(zip=>{
+    const ul = document.createElement('ul');
+    Object.keys(zip.files).forEach(name=>{
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.className='btn outline'; btn.textContent='Download';
+      btn.onclick = async ()=>{
+        const blob = await zip.files[name].async('blob');
+        downloadBlob(blob, name);
+      };
+      li.textContent = name + ' ';
+      li.appendChild(btn);
+      ul.appendChild(li);
+    });
+    out.appendChild(ul);
+  }).catch(e=> alert(e.message));
+}
+
+// MP4 to MP3 via ffmpeg.wasm (CDN)
+async function mp4ToMp3(){
+  const fileInput = document.getElementById('mp4File');
+  const f = fileInput.files[0];
+  if(!f) return alert("Choose an MP4 file");
+  const ffbar = document.getElementById('ffProg');
+  ffbar.style.width = '0%';
+
+  const { createFFmpeg, fetchFile } = FFmpeg;
+  const ffmpeg = createFFmpeg({ log: true, corePath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/ffmpeg-core.js' });
+  ffmpeg.setProgress(({ ratio }) => { ffbar.style.width = Math.min(100, Math.round(ratio*100)) + '%'; });
+  await ffmpeg.load();
+  ffmpeg.FS('writeFile', 'in.mp4', await fetchFile(f));
+  await ffmpeg.run('-i', 'in.mp4', '-q:a', '0', '-map', 'a', 'out.mp3');
+  const data = ffmpeg.FS('readFile', 'out.mp3');
+  const blob = new Blob([data.buffer], {type:'audio/mpeg'});
+  downloadBlob(blob, f.name.replace(/\.mp4$/i,'') + '.mp3');
+}
+
+// Default
+showPanel('pdfToImage');
+</script>
+</body>
+</html>
